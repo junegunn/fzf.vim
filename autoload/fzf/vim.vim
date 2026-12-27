@@ -1238,28 +1238,18 @@ function! s:history_source(type)
   return map(list, 'printf(fmt, len(list) - v:key)." ".v:val')
 endfunction
 
-nnoremap <plug>(-fzf-vim-do) :execute g:__fzf_command<cr>
-nnoremap <plug>(-fzf-/) /
-nnoremap <plug>(-fzf-:) :
-
 function! s:history_sink(type, lines)
   if len(a:lines) < 2
     return
   endif
 
-  let prefix = "\<plug>(-fzf-".a:type.')'
   let key  = a:lines[0]
   let item = matchstr(a:lines[1], ' *[0-9]\+ *\zs.*')
   if key == 'ctrl-e'
     redraw
-    call feedkeys(a:type.item, 'nt')
-  else
-    if a:type == ':'
-      call histadd(a:type, item)
-    endif
-    let g:__fzf_command = "normal ".prefix.item."\<cr>"
-    call feedkeys("\<plug>(-fzf-vim-do)")
   endif
+  " Run the command at the command line, outside of :normal.
+  call feedkeys(a:type.item.(key == 'ctrl-e' ? '' : "\<cr>"), 'nt')
 endfunction
 
 function! s:cmd_history_sink(lines)
